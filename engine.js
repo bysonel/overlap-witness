@@ -21,7 +21,7 @@ const Witness = (() => {
       throw new Error('Expected one valid JSON document.');
     }
     const stack = [];
-    const token = /"(?:[^"\\]|\\.)*"|[{}\[\]]|[-0-9.eE+]+/g;
+    const token = /"(?:[^"\\]|\\.)*"|[{}\[\]]|true|false|null|[-0-9.eE+]+/g;
     for (const hit of raw.matchAll(token)) {
       const t = hit[0];
       if (t === '[' || t === '{') {
@@ -35,7 +35,7 @@ const Witness = (() => {
           requireInput(!stack.at(-1).has(key), 'Duplicate JSON key.');
           stack.at(-1).add(key);
         }
-      } else {
+      } else if (t !== 'true' && t !== 'false' && t !== 'null') {
         requireInput(/^-?\d+$/.test(t), 'Use whole milliseconds without exponents.');
       }
     }

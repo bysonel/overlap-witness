@@ -216,3 +216,11 @@ test('each host alone can be wrong by hundreds of ms even when their difference 
     assert.equal(r.pivotal.length,2);
   }
 });
+
+test('JSON literal errors are distinct from decimal input',()=>{
+  for (const value of ['true','false','null']) {
+    const raw=JSON.stringify(sample).replace('100',value);
+    assert.throws(()=>analyze(raw),/integer times/);
+  }
+  assert.throws(()=>analyze(JSON.stringify(sample).replace('100','1e2')),/exponents/);
+});
