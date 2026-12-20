@@ -1,0 +1,154 @@
+[
+  {
+    "cause": "work",
+    "probe": "short",
+    "truth": [
+      [150,236],
+      [206,253]
+    ],
+    "shifts": [0,100],
+    "trace": {
+      "clocks": {
+        "first": [-500,500],
+        "retry": [-500,500],
+        "client": [0,0]
+      },
+      "jobs": [
+        ["first",150,236],
+        ["retry",306,353]
+      ],
+      "links": [
+        [
+          "client",
+          32,
+          "first",
+          33,
+          0,
+          2
+        ],
+        [
+          "client",
+          34,
+          "retry",
+          135,
+          0,
+          2
+        ]
+      ]
+    }
+  },
+  {
+    "cause": "work",
+    "probe": "delayed",
+    "truth": [
+      [150,236],
+      [206,253]
+    ],
+    "shifts": [0,100],
+    "trace": {
+      "clocks": {
+        "first": [-500,500],
+        "retry": [-500,500],
+        "client": [0,0]
+      },
+      "jobs": [
+        ["first",150,236],
+        ["retry",306,353]
+      ],
+      "links": [
+        [
+          "client",
+          36,
+          "first",
+          36,
+          0,
+          2
+        ],
+        [
+          "client",
+          38,
+          "retry",
+          138,
+          0,
+          112
+        ]
+      ]
+    }
+  },
+  {
+    "cause": "response",
+    "probe": "short",
+    "truth": [
+      [127,147],
+      [182,227]
+    ],
+    "shifts": [0,-50],
+    "trace": {
+      "clocks": {
+        "first": [-500,500],
+        "retry": [-500,500],
+        "client": [0,0]
+      },
+      "jobs": [
+        ["first",127,147],
+        ["retry",132,177]
+      ],
+      "links": [
+        [
+          "client",
+          8,
+          "first",
+          9,
+          0,
+          3
+        ],
+        [
+          "client",
+          11,
+          "retry",
+          -39,
+          0,
+          2
+        ]
+      ]
+    }
+  },
+  {
+    "cause": "response",
+    "probe": "delayed",
+    "truth": [
+      [127,147],
+      [182,227]
+    ],
+    "shifts": [0,-50],
+    "trace": {
+      "clocks": {
+        "first": [-500,500],
+        "retry": [-500,500],
+        "client": [0,0]
+      },
+      "jobs": [
+        ["first",127,147],
+        ["retry",132,177]
+      ],
+      "links": [
+        [
+          "client",
+          13,
+          "first",
+          14,
+          0,
+          112
+        ],
+        [
+          "client",
+          125,
+          "retry",
+          76,
+          0,
+          2
+        ]
+      ]
+    }
+  }
+]
