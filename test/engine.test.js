@@ -184,3 +184,35 @@ test('CLI files, stdin, exit codes and invalid UTF-8',()=>{
     else assert(JSON.parse(r.stdout).verdict);
   }
 });
+
+test('dropping each link independently agrees with the proof shortcut',()=>{
+  for(const d of [sample, ...['always','never','conflict'].map(n=>require('../examples/'+n+'.json'))]){
+    for(const links of [d.links,[...d.links,...d.links],d.links.slice(1)]){
+      const r=run({...d,links});
+      const expected=links.flatMap((_,i)=>{
+        const without=run({...d,links:links.filter((_,k)=>k!==i)}).verdict;
+        return r.verdict===without?[]:[{source:'links['+i+']',without}];
+      });
+      assert.deepEqual(r.pivotal.sort((a,b)=>a.source.localeCompare(b.source)),expected);
+    }
+  }
+});
+
+test('each host alone can be wrong by hundreds of ms even when their difference is known',()=>{
+  for(const label of ['always','never']){
+    const d = require('../examples/'+label+'.json');
+    const clocks={...d.clocks,hub:[-500,500]};
+    const r=run({...d,clocks});
+    assert.equal(r.verdict,label);
+    const c=r.examples[0].corrections;
+    const lows=-500-Math.min(...Object.values(c));
+    const highs=500-Math.max(...Object.values(c));
+    const translate=x=>Object.fromEntries(Object.entries(c).map(([k,v])=>[k,v+x]));
+    assert(valid({...d,clocks},translate(lows)));
+    assert(valid({...d,clocks},translate(highs)));
+    const margins=Object.fromEntries(Object.entries(c).map(([k,v])=>[k,[v+lows,v+highs]]));
+    // Even this subset of each host's feasible range loses the correlation.
+    assert.equal(run({...d,clocks:margins,links:[]}).verdict,'ambiguous');
+    assert.equal(r.pivotal.length,2);
+  }
+});

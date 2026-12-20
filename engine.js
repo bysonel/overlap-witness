@@ -112,8 +112,7 @@ const Witness = (() => {
     throw new Error('Path invariant failed.');
   }
 
-  function analyze(raw) {
-    const { data, nodes, edges } = read(raw);
+  function solve({ data, nodes, edges }) {
     const [[a, a0, a1], [b, b0, b1]] = data.jobs;
     const forward = shortest(nodes, edges, a);
     if (forward.conflict) {
@@ -148,6 +147,25 @@ const Witness = (() => {
       evidence: { lower: B.get(a).steps, upper: A.get(b).steps },
       examples: [...samples].sort((x, y) => x - y).map(witness), witness
     };
+  }
+
+  function analyze(raw) {
+    const network = read(raw);
+    const result = solve(network);
+    // Removing a link outside these paths cannot invalidate the proof.
+    // Relaxing constraints cannot eliminate either witness to ambiguity.
+    const proof = result.conflict || [...result.evidence.lower, ...result.evidence.upper];
+    const candidates = new Set(proof.map(edge => edge.source));
+    result.pivotal = [];
+    if (result.verdict !== 'ambiguous') {
+      for (const source of candidates) {
+        if (!source.startsWith('links[')) continue;
+        const edges = network.edges.filter(edge => edge.source !== source);
+        const { verdict } = solve({ ...network, edges });
+        if (verdict !== result.verdict) result.pivotal.push({ source, without: verdict });
+      }
+    }
+    return result;
   }
 
   return { analyze, byteLimit };
