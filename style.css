@@ -36,7 +36,7 @@ h2{font-size:26px;line-height:1.2;letter-spacing:-.75px;margin:5px 0 8px}
 #duration,#value{font:600 14px var(--mono);color:#fbd289}
 #lines{position:relative;margin:16px 0 12px;background:linear-gradient(90deg,#ffffff17 1px,transparent 1px) 0 0 / 10% 100%;border-right:1px solid #ffffff17}
 .row{position:relative;padding:6px 0}
-.caption{display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px;font:12px var(--mono);overflow-wrap:anywhere;color:#e0ece9}
+.caption{position:relative;z-index:1;display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px;font:12px var(--mono);overflow-wrap:anywhere;color:#e0ece9}
 .track{height:17px;position:relative;margin:6px 0 3px}
 .block{height:100%;position:absolute;background:#6ddab6;border-radius:3px}
 .row:nth-child(2) .block{background:#f7a870}
@@ -61,3 +61,25 @@ footer{font-size:13px;margin:22px 0 36px;max-width:820px}
 @media(max-width:370px){.private{display:none}}
 #sensitivity:not(:empty){font-size:14px;padding:13px;margin-top:15px;background:#f3f6ee;border-radius:6px}
 #sensitivity div{font:13px/1.7 var(--mono);margin-top:3px}
+#margin>p{font-size:14px;color:var(--muted);margin-top:12px}
+#margin summary{color:var(--green)}
+#replay{background:#eaf2eb;padding:16px 20px;border-radius:12px;border:1px solid #cbdccf;margin-bottom:18px}
+.controls,.controls [role=group]{display:flex;gap:8px;flex-wrap:wrap}
+.controls{justify-content:space-between}
+.controls button{font-size:13px;padding:6px 12px}
+#scenario{font-size:14px;margin:12px 0}
+#comparison,.pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#comparison div,.pair div{border-left:3px solid #94b6a5;padding-left:12px;overflow-wrap:anywhere}
+#comparison small,.pair small{display:block;color:var(--muted);font-size:13px}
+#comparison b,.pair b{font:600 15px/1.6 var(--mono)}
+.pair{grid-template-columns:1fr 1fr;margin:15px 0}
+.pair div:last-child{border-color:#c66b33}
+@media(max-width:800px){
+  #choices button:last-child{grid-column:1/-1}
+  #replay{padding:12px}
+  #comparison{grid-template-columns:1fr}
+  #comparison div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-left:7px}
+  #comparison b{font-size:13px;text-align:right;flex-shrink:0}
+  .controls [role=group]{flex:1 1 240px}
+  .controls button{padding:7px 3px;flex:1}
+}

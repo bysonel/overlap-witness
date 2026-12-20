@@ -53,16 +53,10 @@ const Witness = (() => {
     const { clocks, jobs, links } = data;
     requireInput(record(clocks) && Object.keys(clocks).length >= 1 &&
       Object.keys(clocks).length <= 32, 'Use 1 to 32 named clocks.');
-    const edges = [];
-    function bound(u, v, min, max, source) {
-      edges.push({ from: u, to: v, limit: max, source });
-      edges.push({ from: v, to: u, limit: -min, source });
-    }
     for (const [id, pair] of Object.entries(clocks)) {
       requireInput(/^[A-Za-z][A-Za-z0-9_-]{0,31}$/.test(id), 'Invalid clock name.');
       requireInput(row(pair, 2) && pair.every(time) && pair[0] <= pair[1],
         'Check the correction bounds for ' + id + '.');
-      bound(origin, id, ...pair, 'clocks.' + id);
     }
     const known = id => typeof id === 'string' && Object.hasOwn(clocks, id);
     requireInput(row(jobs, 2), 'Provide exactly two jobs.');
@@ -75,15 +69,31 @@ const Witness = (() => {
       requireInput(row(l, 6) && known(l[0]) && known(l[2]) &&
         [l[1], l[3], l[4], l[5]].every(time) && 0 <= l[4] && l[4] <= l[5],
         'Check the clocks, timestamps and delay bounds in links[' + i + '].');
-      const [u, sent, v, received, min, max] = l;
-      bound(u, v, sent - received + min, sent - received + max, 'links[' + i + ']');
+    });
+    return networkFor(data, 0);
+  }
+
+  function networkFor(data, slack) {
+    const { clocks, links } = data;
+    const edges = [];
+    function bound(u, v, min, max, source) {
+      edges.push({ from: u, to: v, limit: max, source });
+      edges.push({ from: v, to: u, limit: -min, source });
+    }
+    for (const [id, pair] of Object.entries(clocks)) {
+      bound(origin, id, ...pair, 'clocks.' + id);
+    }
+    links.forEach(([u, sent, v, received, min, max], i) => {
+      const low = Math.max(0, min - slack);
+      const high = max + slack;
+      bound(u, v, sent - received + low, sent - received + high, 'links[' + i + ']');
     });
     return { data, edges, nodes: [origin, ...Object.keys(clocks)] };
   }
 
   // Every edge says correction[to] - correction[from] <= limit.
   // Freeze each pass so a path grows by at most one edge. After N passes
-  // even the worst inconsistent input uses at most N * 3 * maxTime.
+  // even the worst inconsistent input uses at most N * 7 * maxTime.
   function shortest(nodes, edges, start) {
     let paths = new Map([[start, { cost: 0, steps: [] }]]);
     for (let pass = 1; pass <= nodes.length; pass++) {
@@ -140,12 +150,58 @@ const Witness = (() => {
       const [[s, e], [t, f]] = jobs;
       return { delta, corrections, jobs, overlap: Math.max(0, Math.min(e, f) - Math.max(s, t)) };
     }
+    // Overlap grows toward aligned starts, possibly with a flat top.
+    // The extremes occur at an endpoint or the closest feasible alignment.
     const samples = new Set([lo, hi]);
     if (first <= last) samples.add(Math.max(first, Math.min(last, a0 - b0)));
+    const examples = [...samples].sort((x, y) => x - y).map(witness);
+    const lengths = examples.map(item => item.overlap);
     return {
       verdict, range: [lo, hi], collision: first > last ? null : [first, last],
       evidence: { lower: B.get(a).steps, upper: A.get(b).steps },
-      examples: [...samples].sort((x, y) => x - y).map(witness), witness
+      overlapMs: [Math.min(...lengths), Math.max(...lengths)], examples, witness
+    };
+  }
+
+  // A wider interval can admit assignments but cannot remove any. An assignment
+  // already in evidence stays valid, so a changed verdict never changes back.
+  function stress(network, original) {
+    const { data } = network;
+    if (original.verdict === 'ambiguous' || !data.links.length) return { firstChangeMs: null };
+    const trial = ms => solve(networkFor(data, ms));
+
+    // Two timestamps and two corrections give a physical ceiling of 4M.
+    // At that point only causality and the original clock bounds remain.
+    let hi = 4 * maxTime;
+    let after = trial(hi);
+    if (after.verdict === original.verdict) return { firstChangeMs: null };
+    let lo = 0, before = original;
+    while (lo+1 < hi) {
+      const mid = Math.floor((lo+hi)/2);
+      const candidate = trial(mid);
+      if (candidate.verdict === original.verdict) {
+        lo = mid;
+        before = candidate;
+      } else {
+        hi = mid;
+        after = candidate;
+      }
+    }
+    const example = after.examples.find(w =>
+      original.verdict === 'inconsistent' || (w.overlap > 0) !== (original.verdict === 'always'));
+    const c = example.corrections;
+    const changedLinks = data.links.flatMap(([a,s,b,t,l,h],index) => {
+      const delay = t+c[b] - (s+c[a]);
+      return delay < l || delay > h ? [{ index, delay, original: [l,h] }] : [];
+    });
+    return {
+      firstChangeMs: hi,
+      before: {
+        slackMs: lo, verdict: before.verdict,
+        ...(before.conflict ? { conflict: before.conflict } :
+          { range: before.range, evidence: before.evidence })
+      },
+      after: { verdict: after.verdict, example, changedLinks }
     };
   }
 
@@ -165,6 +221,7 @@ const Witness = (() => {
         if (verdict !== result.verdict) result.pivotal.push({ source, without: verdict });
       }
     }
+    result.stress = stress(network, result);
     return result;
   }
 
