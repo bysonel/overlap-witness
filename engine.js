@@ -121,7 +121,7 @@ const Witness = (() => {
     }
     const A = forward.paths;
     const B = shortest(nodes, edges, b).paths;
-    const lo = -B.get(a).cost, hi = A.get(b).cost;
+    const lo = 0 - B.get(a).cost, hi = A.get(b).cost;
     // Half-open jobs overlap iff a0 - b1 < delta < a1 - b0.
     const first = Math.max(lo, a0 - b1 + 1);
     const last = Math.min(hi, a1 - b0 - 1);

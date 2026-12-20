@@ -1,0 +1,5 @@
+{
+  "clocks":{"blue":[-15,15],"green":[-15,15],"hub":[0,0]},
+  "jobs":[["blue",30,45],["green",50,70]],
+  "links":[["blue",1,"hub",1,2,5],["hub",2,"green",2,2,5],["green",4,"blue",4,2,5]]
+}
