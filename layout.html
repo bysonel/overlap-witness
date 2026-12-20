@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Overlap Witness | Clock evidence</title>
+<style>/* CSS */</style>
+<header><div class="wrap mast"><div class="wordmark"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="5" width="23" height="9" rx="2" fill="#087561"/><rect x="8" y="18" width="23" height="9" rx="2" fill="#b9582a"/><path d="M10 2v28M22 2v28" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 2"/></svg>Overlap Witness</div><span class="private">Offline &nbsp; / &nbsp; No uploads</span></div></header>
+<main class="wrap">
+  <h1>Did the jobs overlap?</h1>
+  <p class="intro">Two clocks can tell different stories. Check which timelines fit the logs and network delays.</p>
+  <div id="choices" aria-label="Sample traces" role="group"></div>
+  <div class="columns">
+    <aside>
+      <div class="bar"><label for="raw" class="label">Trace input</label><span>JSON / ms</span></div>
+      <textarea id="raw" wrap="soft" rows="15" spellcheck="false" autocomplete="off"></textarea>
+      <button id="run">Check trace <span aria-hidden="true">↗</span></button>
+      <details><summary>How to enter a trace</summary>
+        <p>Use integers in milliseconds. A corrected time is a logged time plus one fixed correction per clock.</p>
+        <p><b>clocks</b> maps each host to its minimum and maximum correction. Use [0,0] for a reference clock.</p>
+        <p><b>jobs</b> holds two rows of [host, start, end]. Touching endpoints do not overlap.</p>
+        <p><b>links</b> holds [sender, sent, receiver, received, minimum delay, maximum delay]. Use [] if unknown. Never guess a tight delay bound.</p>
+        <p>Use 1 to 32 clocks and up to 256 links. Clock names start with a letter and contain up to 32 ASCII letters, digits, hyphens or underscores. The file limit is 64 KiB. Each integer must be within ±4 trillion.</p>
+      </details>
+    </aside>
+    <section aria-label="Analysis">
+      <div id="status" aria-live="polite"></div>
+      <div id="result" hidden>
+        <div id="chart">
+          <div class="bar"><b class="label">One possible timeline</b><strong id="duration"></strong></div>
+          <div id="lines"></div>
+          <div class="bar delta"><label for="shift">Clock difference</label><output for="shift" id="value"></output></div>
+          <input type="range" id="shift" step="1">
+          <div class="bar ticks"><span id="min"></span><span id="max"></span></div>
+          <div id="switches"></div>
+        </div>
+        <p id="legend"></p>
+        <details id="detail"><summary>Check the evidence</summary><div id="math"></div></details>
+      </div>
+      <div id="invalid"></div>
+      <div id="sensitivity"></div>
+    </section>
+  </div>
+  <footer>Results depend on the bounds you supply. Use a short window with stable clocks. A clock reset or missing observation can change the conclusion.</footer>
+</main>
+<script>/* ENGINE */</script>
+<script>/* SAMPLES */</script>
+<script>/* VIEW */</script>
+</html>
