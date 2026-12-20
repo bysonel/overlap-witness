@@ -58,6 +58,21 @@ function oracle(data) {
   }
   visit(0,{});
   const r = run(data);
+  // Check the certificate just below the first change against the input,
+  // independently of the search and of any generated example.
+  if (r.stress.firstChangeMs !== null) {
+    const {before} = r.stress;
+    const k = before.slackMs;
+    const links = data.links.map(([a,s,b,t,l,h])=>[a,s,b,t,Math.max(0,l-k),h+k]);
+    const wide = {...data,links};
+    if (before.conflict) {
+      const start = before.conflict[0].from;
+      assert(proof(wide,before.conflict,start,start)<0);
+    } else {
+      assert.equal(proof(wide,before.evidence.upper,a,b),before.range[1]);
+      assert.equal(0-proof(wide,before.evidence.lower,b,a),before.range[0]);
+    }
+  }
   if (!feasible.size) {
     assert.equal(r.verdict,'inconsistent');
     const start=r.conflict[0].from;
@@ -68,6 +83,8 @@ function oracle(data) {
   assert.deepEqual(r.range,[lo,hi]);
   assert.equal(proof(data,r.evidence.upper,a,b),hi);
   assert.equal(0-proof(data,r.evidence.lower,b,a),lo);
+  const ticks = [...feasible.values()];
+  assert.deepEqual(r.overlapMs, [Math.min(...ticks),Math.max(...ticks)]);
   const hits=[];
   for (let d=lo; d<=hi; d++) {
     const w=r.witness(d);
