@@ -8,8 +8,20 @@
 <header><div class="wrap mast"><div class="wordmark"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="5" width="23" height="9" rx="2" fill="#087561"/><rect x="8" y="18" width="23" height="9" rx="2" fill="#b9582a"/><path d="M10 2v28M22 2v28" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 2"/></svg>Overlap Witness</div><span class="private">Offline &nbsp; / &nbsp; No uploads</span></div></header>
 <main class="wrap">
   <h1>Did the jobs overlap?</h1>
-  <p class="intro">Two clocks can tell different stories. Check which timelines fit the logs and network delays.</p>
+  <p class="intro">A request timed out. Did the retry start while the first worker was still running?</p>
   <div id="choices" aria-label="Sample traces" role="group"></div>
+  <div id="replay" hidden>
+    <div class="controls">
+      <div role="group" aria-label="What ran late">
+        <button id="work">Slow work</button><button id="response">Late reply</button>
+      </div>
+      <div role="group" aria-label="Clock measurement">
+        <button id="short">Short probe</button><button id="delayed">Delayed probe</button>
+      </div>
+    </div>
+    <p id="scenario"></p>
+    <div id="comparison"></div>
+  </div>
   <div class="columns">
     <aside>
       <div class="bar"><label for="raw" class="label">Trace input</label><span>JSON / ms</span></div>
@@ -38,6 +50,7 @@
         <details id="detail"><summary>Check the evidence</summary><div id="math"></div></details>
       </div>
       <div id="invalid"></div>
+      <div id="margin"></div>
       <div id="sensitivity"></div>
     </section>
   </div>
